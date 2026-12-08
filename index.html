@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TaskFlow — Gerenciador de Tarefas. Organize suas tarefas por prioridade, acompanhe o progresso e salve tudo no seu navegador.">
+  <meta name="color-scheme" content="dark light">
+  <title>TaskFlow — Gerenciador de Tarefas</title>
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+
+  <!--
+    O atributo "defer" garante que o JavaScript só seja executado depois que o HTML
+    for totalmente lido pelo navegador. Isso evita erros ao buscar elementos da página.
+  -->
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+  <!-- Link de acessibilidade: permite pular direto para o conteúdo principal usando o teclado (tecla Tab). -->
+  <a class="pular-para-conteudo" href="#conteudo-principal">Pular para o conteúdo principal</a>
+
+  <!-- ================= CABEÇALHO ================= -->
+  <header class="cabecalho">
+    <div class="cabecalho__interno">
+      <div class="marca">
+        <span class="marca__icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+        </span>
+        <div>
+          <h1 class="marca__nome">TaskFlow</h1>
+          <p class="marca__subtitulo">Gerenciador de Tarefas</p>
+        </div>
+      </div>
+
+      <!-- Botão de alternância do tema (claro/escuro) -->
+      <button id="botaoTema" class="botao-tema" type="button" aria-label="Alternar para o tema claro" title="Alternar tema">
+        <!-- Ícone de sol (visível no tema escuro) -->
+        <svg class="botao-tema__sol" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+        </svg>
+        <!-- Ícone de lua (visível no tema claro) -->
+        <svg class="botao-tema__lua" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <span class="botao-tema__texto">Tema</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="conteudo-principal" class="conteudo">
+
+    <!-- Aviso exibido caso o navegador bloqueie o LocalStorage -->
+    <p id="avisoArmazenamento" class="aviso" role="status" hidden>
+      Não foi possível salvar as tarefas neste navegador. As alterações valerá apenas enquanto a página estiver aberta.
+    </p>
+
+    <!-- ================= FORMULÁRIO DE NOVA TAREFA ================= -->
+    <section class="cartao cartao--formulario" aria-labelledby="titulo-formulario">
+      <h2 id="titulo-formulario" class="cartao__titulo">Nova tarefa</h2>
+
+      <form id="formularioTarefa" class="formulario" novalidate>
+        <div class="formulario__campo formulario__campo--principal">
+          <label for="campoTitulo">Título da tarefa</label>
+          <input
+            type="text"
+            id="campoTitulo"
+            name="titulo"
+            placeholder="Ex.: Revisar o trabalho da atividade 08"
+            autocomplete="off"
+            maxlength="120"
+            aria-describedby="erroTitulo">
+          <p id="erroTitulo" class="campo__erro" role="alert" hidden></p>
+        </div>
+
+        <div class="formulario__campo">
+          <label for="campoDescricao">Descrição <span class="rotulo-opcional">(opcional)</span></label>
+          <input
+            type="text"
+            id="campoDescricao"
+            name="descricao"
+            placeholder="Ex.: Conferir requisitos do professor"
+            autocomplete="off"
+            maxlength="200">
+        </div>
+
+        <div class="formulario__campo">
+          <label for="campoPrioridade">Prioridade</label>
+          <select id="campoPrioridade" name="prioridade">
+            <option value="baixa">Baixa</option>
+            <option value="media" selected>Média</option>
+            <option value="alta">Alta</option>
+          </select>
+        </div>
+
+        <button class="botao botao--primario" type="submit">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+          Adicionar tarefa
+        </button>
+      </form>
+    </section>
+
+    <!-- ================= PAINEL DE ESTATÍSTICAS ================= -->
+    <section class="cartao cartao--estatisticas" aria-labelledby="titulo-estatisticas">
+      <h2 id="titulo-estatisticas" class="cartao__titulo">Resumo</h2>
+
+      <div class="estatisticas" aria-live="polite">
+        <div class="estatistica">
+          <span class="estatistica__valor" id="contadorTotal">0</span>
+          <span class="estatistica__rotulo">Total de tarefas</span>
+        </div>
+        <div class="estatistica estatistica--pendente">
+          <span class="estatistica__valor" id="contadorPendentes">0</span>
+          <span class="estatistica__rotulo">Pendentes</span>
+        </div>
+        <div class="estatistica estatistica--concluida">
+          <span class="estatistica__valor" id="contadorConcluidas">0</span>
+          <span class="estatistica__rotulo">Concluídas</span>
+        </div>
+      </div>
+
+      <div class="progresso">
+        <div class="progresso__cabecalho">
+          <span>Progresso</span>
+          <strong id="textoProgresso">0%</strong>
+        </div>
+        <div
+          id="barraProgresso"
+          class="progresso__barra"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          aria-label="Percentual de tarefas concluídas">
+          <span class="progresso__preenchimento" id="preenchimentoProgresso"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FILTROS E BUSCA ================= -->
+    <section class="cartao cartao--lista" aria-labelledby="titulo-lista">
+      <div class="lista__cabecalho">
+        <h2 id="titulo-lista" class="cartao__titulo">Minhas tarefas</h2>
+        <span id="contadorExibidas" class="lista__contador" aria-live="polite">0 tarefas</span>
+      </div>
+
+      <div class="filtros">
+        <div class="filtros__grupo" role="group" aria-label="Filtrar tarefas por situação">
+          <button class="filtro filtro--ativo" type="button" data-filtro="todas" aria-pressed="true">Todas</button>
+          <button class="filtro" type="button" data-filtro="pendentes" aria-pressed="false">Pendentes</button>
+          <button class="filtro" type="button" data-filtro="concluidas" aria-pressed="false">Concluídas</button>
+        </div>
+
+        <div class="filtros__busca">
+          <label class="rotulo-oculto" for="campoBusca">Pesquisar tarefas</label>
+          <svg class="filtros__lupa" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.5-3.5"></path>
+          </svg>
+          <input type="search" id="campoBusca" placeholder="Pesquisar por título ou descrição" autocomplete="off">
+        </div>
+      </div>
+
+      <!-- Lista onde as tarefas são inseridas dinamicamente pelo JavaScript -->
+      <ul id="listaTarefas" class="lista-tarefas"></ul>
+
+      <!-- Estado vazio (sem tarefas, sem resultados da busca ou filtro) -->
+      <div id="estadoVazio" class="estado-vazio" hidden>
+        <span class="estado-vazio__icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor"
+               stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+        </span>
+        <h3 id="estadoVazioTitulo">Nenhuma tarefa por aqui</h3>
+        <p id="estadoVazioTexto">Adicione sua primeira tarefa usando o formulário acima.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= RODAPÉ ================= -->
+  <footer class="rodape">
+    <p>TaskFlow — projeto acadêmico de Front-End · HTML5, CSS3 e JavaScript puro</p>
+    <p class="rodape__nota">Os dados ficam salvos apenas no seu navegador (LocalStorage).</p>
+  </footer>
+
+  <!-- ================= DIÁLOGO DE CONFIRMAÇÃO DE EXCLUSÃO ================= -->
+  <!-- O elemento <dialog> é nativo do HTML5 e oferece foco preso, teclado e papel acessível. -->
+  <dialog id="dialogoExclusao" class="dialogo" aria-labelledby="tituloDialogo" aria-describedby="textoDialogo">
+    <form method="dialog" class="dialogo__form">
+      <h2 id="tituloDialogo" class="dialogo__titulo">Excluir esta tarefa?</h2>
+      <p id="textoDialogo" class="dialogo__texto">
+        Esta ação não pode ser desfeita. A tarefa <strong id="nomeTarefaDialogo"></strong> será removida da lista.
+      </p>
+      <div class="dialogo__acoes">
+        <button class="botao botao--secundario" type="submit" value="cancelar">Cancelar</button>
+        <button class="botao botao--perigo" type="submit" value="confirmar">Excluir tarefa</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
